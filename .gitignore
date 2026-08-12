@@ -1,0 +1,17 @@
+# Ignore everything by default.
+*
+
+# Allow repository metadata.
+!.gitignore
+!.gitattributes
+!.pre-commit-config.yaml
+!.python-version
+!pyproject.toml
+!requirements*.txt
+!Makefile
+!*.md
+!uv.lock
+
+# Allow certain file types.
+!*.py
+!*.yamal
