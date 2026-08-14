@@ -2,20 +2,6 @@
 Pulls current model pricing from the OpenRouter API, compares it against the most
 recent snapshot stored in data/pricing.db, and writes a new row ONLY when something
 changed: a brand-new model appeared, or an existing model's price moved.
-
-This is intentionally diff-based rather than "write a full snapshot every day" —
-otherwise the database fills up with hundreds of identical rows for models whose
-price hasn't moved, and the price-history table stops being useful for finding
-"when did X actually change" without post-hoc filtering.
-
-Usage:
-    python scripts/fetch_snapshot.py            # normal run, writes changes to DB
-    python scripts/fetch_snapshot.py --dry-run   # fetch + diff, print only, no writes
-
-Env:
-    OPENROUTER_API_KEY   optional — the /models list endpoint is public and doesn't
-                          require a key as of this writing, but pass one via this env
-                          var if OpenRouter starts requiring auth for it later.
 """
 
 import argparse
@@ -70,10 +56,6 @@ def fetch_models():
     resp = requests.get(OPENROUTER_MODELS_URL, headers=headers, timeout=30)
     resp.raise_for_status()
     payload = resp.json()
-
-    # NOTE: verify this against a live response the first time you run this —
-    # OpenRouter's documented shape is {"data": [ {...model...}, ... ]} but
-    # third-party API shapes drift, so don't trust this blindly on first run.
     return payload["data"]
 
 
@@ -150,7 +132,7 @@ def main():
             price_changes.append((model_id, prior, (input_price, output_price)))
         else:
             unchanged += 1
-            continue  # nothing to write
+            continue  
 
         to_insert.append((
             model_id, display_name, today, input_price, output_price,

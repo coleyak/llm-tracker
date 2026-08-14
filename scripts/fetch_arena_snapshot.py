@@ -5,26 +5,6 @@ JSON mirror, compares it against the most recent snapshot stored in
 data/arena_history.db, and writes a new row ONLY when something changed: a model
 newly appears in the tracked leaderboard, or an existing model's Elo score moves.
 
-Same diff-based approach as fetch_snapshot.py, for the same reason: a daily full
-dump would bury real changes in a sea of identical unchanged rows.
-
-DATA SOURCE CAVEAT (read this before trusting the pipeline unattended):
-Arena (arena.ai) does not publish an official public API. This script pulls from
-a third-party community mirror (api.wulong.dev, backed by the GitHub repo
-oolong-tea-2026/arena-ai-leaderboards) that scrapes arena.ai daily and republishes
-it as JSON. That means two extra failure modes beyond the usual API-shape drift:
-  1. The mirror itself could go down, change its schema, or stop updating —
-     this is a much less durable dependency than OpenRouter's own official API.
-  2. The mirror currently only returns the top ~30 models on the Text leaderboard
-     (no pagination parameter has been found to work as of 2026-08-12) — most
-     models in models.yaml will legitimately never appear here, which is normal,
-     not a bug.
-Re-run with --dry-run periodically and eyeball the output before trusting it blindly.
-
-Usage:
-    python scripts/fetch_arena_snapshot.py             # normal run, writes changes to DB
-    python scripts/fetch_arena_snapshot.py --dry-run    # fetch + diff, print only, no writes
-    python scripts/fetch_arena_snapshot.py --board code # pull a different Arena board (default: text)
 """
 
 import argparse
@@ -61,11 +41,6 @@ def fetch_leaderboard(board):
     resp = requests.get(ARENA_MIRROR_URL, params={"name": board}, timeout=30)
     resp.raise_for_status()
     payload = resp.json()
-
-    # NOTE: verify this against a live response the first time you run this for a
-    # new board — the mirror's documented shape is {"meta": {...}, "models": [...]}
-    # but this is an unofficial third-party scraper, so schema drift is more likely
-    # here than for OpenRouter.
     return payload["meta"], payload["models"]
 
 
