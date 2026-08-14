@@ -12,6 +12,11 @@
 !*.md
 !uv.lock
 
+# Allow certain folders
+!scripts
+!.github
+!.workflows
+
 # Allow certain file types.
 !*.py
 !*.yaml
