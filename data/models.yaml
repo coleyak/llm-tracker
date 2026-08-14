@@ -1,0 +1,315 @@
+# models.yaml
+# Manually curated LLM tracking dataset.
+# Prices are USD per 1,000,000 tokens, standard (non-batch, non-cached) API rate,
+# taken from each provider's own pricing page or a source that cites it directly.
+# Use `null` for anything unconfirmed — never guess a number in this file.
+#
+# Field notes:
+#   id                 stable slug, don't rename once other data (price history, etc.) references it.
+#                       NOTE 2026-08-12: claude-haiku-4-5 was renamed to claude-haiku-4.5 in a manual
+#                       edit — flagging this because it breaks the join key against pricing.db, which
+#                       still uses OpenRouter's id format (anthropic/claude-haiku-4.5). Reconcile before
+#                       building the chart, or the two files won't join cleanly for this one row.
+#   context_window     max input tokens, standard tier (not the >200k "long context" surcharge tier)
+#   lmarena_elo        Arena (formerly LMArena/LMSYS Chatbot Arena) overall Text Arena Elo.
+#                       CANONICAL SOURCE as of 2026-08-12: arena.ai/leaderboard/text, snapshot dated
+#                       Aug 12, 2026, pulled via the community JSON mirror at api.wulong.dev (see
+#                       scripts/fetch_arena_snapshot.py). Arena tracks separate scores per
+#                       reasoning-effort variant (e.g. "-high", "-xhigh", "-max") rather than one score
+#                       per model name — where this file's plain model id doesn't have an exact-name
+#                       match on the board, the closest available variant is used and named in `notes`.
+#                       Treat these as approximate for that reason, not a precise single-model score.
+#   benchmarks         gpqa (GPQA Diamond, % correct) and swe_bench (SWE-bench Verified, % resolved).
+#                       gpqa values below were user-verified directly against artificialanalysis.ai on
+#                       2026-08-12 (see per-row notes for effort-tier caveats carried over from the
+#                       original AA capture). swe_bench remains null across the board: sources disagreed
+#                       by 10-20+ points for the same model/benchmark name depending on harness, so no
+#                       number was trustworthy enough to record.
+#                       DROPPED FIELD: mmlu — removed 2026-08-12, effectively unreported by any current
+#                       model release (superseded by GPQA/HLE/MMLU-Pro as the field's benchmarks of choice).
+#   last_verified       date YOU checked this row — critical for a hand-maintained file, keep it honest
+
+- id: gpt-5.6-sol
+  provider: OpenAI
+  family: GPT-5.6
+  release_date: 2026-07-09
+  input_price_per_million: 5.00
+  output_price_per_million: 30.00
+  cached_input_price_per_million: 0.50
+  context_window: 1050000
+  knowledge_cutoff: 2026-02-16
+  modalities: [text, image]
+  lmarena_elo: 1481
+  benchmarks: {gpqa: 94.1, swe_bench: null}
+  notes: "Flagship of the Sol/Terra/Luna family, launched together 2026-07-09. Requests over 272K input tokens bill at 2x input / 1.5x output for the whole request. GPQA Diamond is AA's 'max' reasoning-effort score. lmarena_elo is the gpt-5.6-sol-xhigh variant (rank 18, Aug 12 2026, CI ±6, 15,450 votes) — the plain 'sol' name isn't separately listed."
+  last_verified: 2026-08-12
+
+- id: gpt-5.6-terra
+  provider: OpenAI
+  family: GPT-5.6
+  release_date: 2026-07-09
+  input_price_per_million: 2.00
+  output_price_per_million: 12.00
+  cached_input_price_per_million: null
+  context_window: 1050000
+  knowledge_cutoff: 2026-02-16
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 92.5, swe_bench: null}
+  notes: "Mid-tier of the 5.6 family. Price cut ~20% on 2026-07-30 from its launch rate. lmarena_elo left null — Terra doesn't appear in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: gpt-5.6-luna
+  provider: OpenAI
+  family: GPT-5.6
+  release_date: 2026-07-09
+  input_price_per_million: 0.20
+  output_price_per_million: 1.20
+  cached_input_price_per_million: null
+  context_window: 1050000
+  knowledge_cutoff: 2026-02-16
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 91.1, swe_bench: null}
+  notes: "Cheapest tier of the 5.6 family. Price cut ~80% on 2026-07-30 from its launch rate — good example of the 'price history' feature being worth building. lmarena_elo left null — Luna doesn't appear in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: gpt-5.4
+  provider: OpenAI
+  family: GPT-5.4
+  release_date: null
+  input_price_per_million: 2.50
+  output_price_per_million: 15.00
+  cached_input_price_per_million: 0.25
+  context_window: null
+  knowledge_cutoff: 2025-08-31
+  modalities: [text]
+  lmarena_elo: 1477
+  benchmarks: {gpqa: 92, swe_bench: null}
+  notes: "Now two generations behind flagship but still widely used as a cost/quality balance point. lmarena_elo is the gpt-5.4-high variant (rank 21, Aug 12 2026, CI ±4, 60,819 votes)."
+  last_verified: 2026-08-12
+
+- id: gpt-5.4-mini
+  provider: OpenAI
+  family: GPT-5.4
+  release_date: null
+  input_price_per_million: 0.75
+  output_price_per_million: 4.50
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: null
+  modalities: [text]
+  lmarena_elo: null
+  benchmarks: {gpqa: 87.5, swe_bench: null}
+  notes: "Not in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: gpt-5.4-nano
+  provider: OpenAI
+  family: GPT-5.4
+  release_date: null
+  input_price_per_million: 0.20
+  output_price_per_million: 1.25
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: null
+  modalities: [text]
+  lmarena_elo: null
+  benchmarks: {gpqa: 81.7, swe_bench: null}
+  notes: "Cheapest current OpenAI text model in this dataset. Not in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: claude-opus-5
+  provider: Anthropic
+  family: Claude
+  release_date: null
+  input_price_per_million: 5.00
+  output_price_per_million: 25.00
+  cached_input_price_per_million: 0.50
+  context_window: 1000000
+  knowledge_cutoff: 2026-05-01
+  modalities: [text, image]
+  lmarena_elo: 1494
+  benchmarks: {gpqa: 93.7, swe_bench: null}
+  notes: "Replaced Opus 4.8 at the same standard price. No long-context surcharge tier (flat rate up to 1M) — worth flagging as a structural difference vs. GPT/Gemini. GPQA is AA's 'Adaptive Reasoning, Xhigh Effort' variant score. lmarena_elo is the claude-opus-5-high variant (rank 7, Aug 12 2026, CI ±5, 19,792 votes) — a claude-opus-5-max variant also exists on the board at 1491 (rank 8), so treat 1494 as one of two close readings, not a single definitive score."
+  last_verified: 2026-08-12
+
+- id: claude-sonnet-5
+  provider: Anthropic
+  family: Claude
+  release_date: 2026-06-30
+  input_price_per_million: 2.00
+  output_price_per_million: 10.00
+  cached_input_price_per_million: 0.20
+  context_window: 1000000
+  knowledge_cutoff: 2026-01-01
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 91.1, swe_bench: null}
+  notes: "INTRODUCTORY PRICING — rate is $2/$10 only through 2026-08-31, then rises to standard $3/$15 on 2026-09-01. Good real test case for your price-history/change-detection feature. swe_bench null: sources disagreed badly — reported anywhere from 72.7% to 92.4% depending on the blog. lmarena_elo null — not in the top-30 Arena Text snapshot captured 2026-08-12 (claude-sonnet-4-6, the prior generation, is at rank 30/1472 for comparison)."
+  last_verified: 2026-08-12
+
+- id: claude-haiku-4-5
+  provider: Anthropic
+  family: Claude
+  release_date: null
+  input_price_per_million: 1.00
+  output_price_per_million: 5.00
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: 2025-02-01
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 67.2, swe_bench: null}
+  notes: "Model id: claude-haiku-4-5-20251001. NOTE: cutoff corrected from an earlier guess based on the version-date suffix in the model id — that suffix is a snapshot/release date, not the actual knowledge cutoff. February 2025 is per a third-party source, not Anthropic's own docs directly. lmarena_elo null — not in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: claude-fable-5
+  provider: Anthropic
+  family: Claude
+  release_date: 2026-06-09
+  input_price_per_million: 10.00
+  output_price_per_million: 50.00
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: 2026-01-01
+  modalities: [text, image]
+  lmarena_elo: 1507
+  benchmarks: {gpqa: 92.6, swe_bench: null}
+  notes: "Access suspended 2026-06-12 to 2026-07-01 for export-control compliance, then restored. lmarena_elo is the official Arena Text Arena #1 rank, Aug 12 2026 snapshot, CI ±5, 21,439 votes — this superseded an earlier reading of 1508.6 from an Aug 1 snapshot; both are legitimate, just different dates, so this file now uses the more recent one. GPQA left null in benchmarks: one benchmark-mirror site reports 93.18% but flags that figure counts safety refusals as correct answers — with refusals counted as failures the same site shows 55.56%, a huge swing that makes the number unsafe to use without that caveat attached."
+  last_verified: 2026-08-12
+
+- id: gemini-3.1-pro
+  provider: Google
+  family: Gemini
+  release_date: 2026-02-19
+  input_price_per_million: 2.00
+  output_price_per_million: 12.00
+  cached_input_price_per_million: 0.20
+  context_window: null
+  knowledge_cutoff: 2025-01-01
+  modalities: [text, image, audio, video]
+  lmarena_elo: 1486
+  benchmarks: {gpqa: 94.1, swe_bench: null}
+  notes: "Price roughly doubles above 200K-token prompts: $4/$18. Context window conflicting across sources (1.05M vs 2M reported) — verify directly against ai.google.dev before using. Knowledge cutoff (Jan 2025) is per official Google docs and is notably older than the Feb 2026 release date — a real gap, not a data error. GPQA is AA's figure; Vals AI separately reports 95.45% for the same model using a different harness — both legitimate, not interchangeable. lmarena_elo is the gemini-3.1-pro-preview entry (rank 13, Aug 12 2026, CI ±3, 94,989 votes — the largest vote count of any model in this file, so a tight/reliable reading)."
+  last_verified: 2026-08-12
+
+- id: gemini-3.5-flash
+  provider: Google
+  family: Gemini
+  release_date: 2026-05-19
+  input_price_per_million: 1.50
+  output_price_per_million: 9.00
+  cached_input_price_per_million: null
+  context_window: 1000000
+  knowledge_cutoff: 2025-01-01
+  modalities: [text, image, audio]
+  lmarena_elo: 1477
+  benchmarks: {gpqa: 92.2, swe_bench: null}
+  notes: "Launched at Google I/O 2026; reported to beat 3.1 Pro on coding/agentic benchmarks at a lower price. Knowledge cutoff (Jan 2025) per official Google docs — several third-party blogs incorrectly report Jan 2026 for this model, so trust the docs over aggregator claims here. lmarena_elo is the gemini-3.5-flash-high variant (rank 19, Aug 12 2026, CI ±5, 25,746 votes) — a -medium variant also exists at 1475 (rank 23)."
+  last_verified: 2026-08-12
+
+- id: gemini-3.6-flash
+  provider: Google
+  family: Gemini
+  release_date: 2026-07-21
+  input_price_per_million: 1.50
+  output_price_per_million: 7.50
+  cached_input_price_per_million: null
+  context_window: 1048576
+  knowledge_cutoff: null
+  modalities: [text, image, audio]
+  lmarena_elo: 1484
+  benchmarks: {gpqa: 92.8, swe_bench: null}
+  notes: "65,536 max output tokens. Knowledge cutoff left null: one source claims March 2026, but a separately cross-checked source says the whole Gemini 3.x family shares the Jan 2025 cutoff — conflicting, so unconfirmed rather than guessed. lmarena_elo is the gemini-3.6-flash-high variant (rank 15, Aug 12 2026, CI ±6, 13,693 votes)."
+  last_verified: 2026-08-12
+
+- id: gemini-2.5-flash-lite
+  provider: Google
+  family: Gemini
+  release_date: null
+  input_price_per_million: 0.10
+  output_price_per_million: 0.40
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: null
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 62.5, swe_bench: null}
+  notes: "SCHEDULED SHUTDOWN reported for 2026-10-16 (along with 2.5 Pro / 2.5 Flash) — confirm before relying on this row past that date. Not in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: deepseek-v4-flash
+  provider: DeepSeek
+  family: DeepSeek V4
+  release_date: null
+  input_price_per_million: 0.14
+  output_price_per_million: 0.28
+  cached_input_price_per_million: 0.0028
+  context_window: 1000000
+  knowledge_cutoff: null
+  modalities: [text]
+  lmarena_elo: null
+  benchmarks: {gpqa: 89.4, swe_bench: null}
+  notes: "Cheapest flagship-class model tracked in this file. Open-weight. Not in the top-30 Arena Text snapshot captured 2026-08-12 (a deepseek-v4-flash-thinking variant is tracked separately on Arena per the changelog, but wasn't in this top-30 pull)."
+  last_verified: 2026-08-12
+
+- id: deepseek-v4-pro
+  provider: DeepSeek
+  family: DeepSeek V4
+  release_date: null
+  input_price_per_million: 0.435
+  output_price_per_million: 0.87
+  cached_input_price_per_million: 0.003625
+  context_window: 1000000
+  knowledge_cutoff: null
+  modalities: [text]
+  lmarena_elo: null
+  benchmarks: {gpqa: 88.8, swe_bench: null}
+  notes: "Open-weight. One vendor-reported figure claims 80.6% SWE-bench Verified, matching Gemini 3.1 Pro, and self-hostable under MIT — but it's a vendor claim, not AA's canonical page, so left null rather than mixed in. Not in the top-30 Arena Text snapshot captured 2026-08-12."
+  last_verified: 2026-08-12
+
+- id: grok-4.5
+  provider: xAI
+  family: Grok
+  release_date: null
+  input_price_per_million: 2.00
+  output_price_per_million: 6.00
+  cached_input_price_per_million: 0.50
+  context_window: 500000
+  knowledge_cutoff: 2026-02-01
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 93.1, swe_bench: null}
+  notes: "xAI's current flagship coding/agentic model. Positioned separately from the (cheaper) dated Grok 4.20 SKUs. Cutoff is without search tools enabled — near-real-time when X/web search is on. lmarena_elo left null on purpose: the Aug 12 2026 Text Arena snapshot only lists grok-4.20-beta1 (1475, rank 24) — a different, older model — not grok-4.5, so that number is NOT substituted in here. Separately, other sources say Grok 4.5 is ranked on Arena's Agent/Vision/Document boards rather than the main Text board at all."
+  last_verified: 2026-08-12
+
+- id: llama-4-scout
+  provider: Meta
+  family: Llama 4
+  release_date: null
+  input_price_per_million: 0.18
+  output_price_per_million: 0.59
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: null
+  modalities: [text, image]
+  lmarena_elo: null
+  benchmarks: {gpqa: 58.7, swe_bench: null}
+  notes: "Open-weight; price is Together AI's hosted rate, not a Meta-set price (Meta doesn't sell first-party API access) — flag this distinction in the UI since it's a different kind of number than the rest of the file. Not in the top-30 Arena Text snapshot captured 2026-08-12 (Meta's newer Muse Spark family occupies several of Meta's top-30 slots instead)."
+  last_verified: 2026-08-12
+
+- id: kimi-k3
+  provider: Moonshot AI
+  family: Kimi
+  release_date: 2026-07-26
+  input_price_per_million: null
+  output_price_per_million: null
+  cached_input_price_per_million: null
+  context_window: null
+  knowledge_cutoff: null
+  modalities: [text]
+  lmarena_elo: 1489
+  benchmarks: {gpqa: 93.5, swe_bench: null}
+  notes: "2.8T-parameter open-weight MoE, weights released on Hugging Face 2026-07-26. lmarena_elo is the kimi-k3-max variant on the main Text Arena (rank 11, Aug 12 2026, CI ±6, 11,864 votes) — separate from its ~1,679 Elo lead on the Frontend Code Arena sub-leaderboard, which is a different, coding-specific scale not comparable to this field. Pricing depends on host (Together/Fireworks/etc.) — fill in once you pick a reference host."
+  last_verified: 2026-08-12
