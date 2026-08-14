@@ -14,8 +14,7 @@
 
 # Allow certain folders
 !scripts
-!.github
-!.workflows
+!data
 
 # Allow certain file types.
 !*.py
